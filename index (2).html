@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Refleksi "Stop Bullying"</title>
+    
+    
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Definisi Warna */
+        :root {
+            --color-primary: #1ABC9C; /* NEW: Turquoise Blue (Biru Toska) - Warna Utama Tombol & Teks Utama */
+            --color-primary-dark: #148F77; /* NEW: Darker Toska (Hover State) */
+            --color-accent: #0EA5E9; /* Sky Blue - Kejernihan & Keterbukaan */
+            --color-danger: #B91C1C; /* Merah Maroon Tua */
+            --color-warning: #D97706; /* Amber Tua */
+            --color-safe: #059669; /* Hijau Tua - Untuk tombol 'Cetak' */
+            --color-text: #1f2937; /* Default dark text */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB; /* Latar belakang hampir putih */
+            color: var(--color-text);
+        }
+        
+        /* Card styling yang lebih lembut */
+        .card {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06), 0 3px 6px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease-in-out;
+            border: 1px solid #e5e7eb;
+            position: relative; /* Penting untuk penempatan awan */
+            overflow: hidden; /* Pastikan awan tidak keluar dari batas card */
+        }
+        
+        /* =================================================== */
+        /* DESAIN BARU: GRADIENT BACKGROUND & TILT EFFECT */
+        /* =================================================== */
+        
+        /* Gradien lembut untuk Splash Stage (Beranda) */
+        #splash-stage {
+            /* Subtle gradient from a light blue-green to a very light sky blue */
+            background: linear-gradient(135deg, #e0f7f3 0%, #ebf8ff 100%);
+        }
+
+        /* Container untuk efek 3D Tilt */
+        .tilt-container {
+            perspective: 1000px;
+            /* Tambahkan sedikit ruang agar bayangan tilt tidak terpotong */
+            padding: 1rem; 
+            margin: -1rem; 
+        }
+
+        /* Elemen yang akan dimiringkan (gambarnya) */
+        .tilt-element {
+            /* Tambahkan scale(1.0) sebagai baseline untuk transform */
+            transform: scale(1.0); 
+            /* Memastikan transformasi 3D halus dan cepat */
+            will-change: transform;
+            transition: transform 0.3s ease-out; 
+            transform-style: preserve-3d;
+        }
+
+        /* Styling Modern untuk Skala Likert (Segmented Control) */
+        .likert-group {
+            border: 2px solid #e5e7eb; 
+            border-radius: 0.75rem; 
+            overflow: hidden; 
+        }
+
+        .likert-group input[type="radio"] {
+            display: none;
+        }
+        
+        .likert-group label {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            padding: 0.75rem 0.5rem; 
+            color: #4b5563;
+            text-align: center;
+            flex-grow: 1;
+            font-size: 0.8rem; 
+            font-weight: 500;
+            border-right: 1px solid #e5e7eb; 
+        }
+
+        .likert-group label:last-of-type {
+            border-right: none; 
+        }
+        
+        .likert-group input[type="radio"]:checked + label {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 600;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2); 
+        }
+
+        .likert-group label:hover {
+            background-color: #f3f4f6;
+        }
+        
+        .likert-group input[type="radio"]:checked + label:hover {
+            background-color: var(--color-primary); 
+        }
+
+        /* Styling untuk Header Sticky */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95); /* Sedikit transparan */
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); /* Bayangan yang lebih lembut */
+        }
+
+        /* Utility Kelas untuk Primary (Biru Toska) */
+        .bg-primary { background-color: var(--color-primary); }
+        .hover\:bg-primary-dark:hover { background-color: var(--color-primary-dark); }
+        .text-primary { color: var(--color-primary); }
+        .border-primary { border-color: var(--color-primary); }
+        .ring-primary { --tw-ring-color: var(--color-primary); }
+
+        .bg-accent { background-color: var(--color-accent); }
+        .hover\:bg-accent-dark:hover { background-color: #0c8cd3; }
+        .text-accent { color: var(--color-accent); }
+        .border-accent { border-color: var(--color-accent); }
+        
+        .bg-danger { background-color: var(--color-danger); }
+        .text-danger { color: var(--color-danger); }
+        .border-danger { border-color: var(--color-danger); }
+
+        .bg-warning { background-color: var(--color-warning); }
+        .text-warning { color: var(--color-warning); }
+        .border-warning { border-color: var(--color-warning); }
+        
+        .bg-safe { background-color: var(--color-safe); }
+        .text-safe { color: var(--color-safe); }
+        .border-safe { border-color: var(--color-safe); }
+        
+        /* Kustom CSS untuk Kontainer Video Responsif */
+        .embed-responsive {
+            position: relative; 
+            width: 100%; 
+            height: 0; 
+            padding-top: 56.2500%; /* Rasio aspek 16:9 */
+            padding-bottom: 0; 
+            box-shadow: 0 2px 8px 0 rgba(63,69,81,0.16); 
+            margin-top: 0.5em; 
+            margin-bottom: 0.5em; 
+            overflow: hidden;
+            border-radius: 8px; 
+            will-change: transform;
+        }
+        .embed-responsive iframe {
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            top: 0; 
+            left: 0; 
+            border: none; 
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* =================================================== */
+        /* CSS UNTUK EFEK AWAN DI BERANDA (SPLASH STAGE) */
+        /* =================================================== */
+
+        /* Kontainer untuk menampung awan */
+        .cloud-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none; /* Agar tidak mengganggu interaksi tombol */
+        }
+        
+        /* Base cloud style */
+        .cloud {
+            background: rgba(255, 255, 255, 0.85); /* Lebih putih untuk kontras dengan gradien */
+            border-radius: 100px;
+            position: absolute;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05); /* Bayangan lembut */
+            opacity: 0.8; 
+            transition: transform 1s ease-out;
+        }
+        
+        /* Bentuk Cloud 1 (Awan Besar Kiri Bawah) */
+        .cloud-1 {
+            width: 180px;
+            height: 60px;
+            bottom: -30px;
+            left: -40px;
+            z-index: 1; /* Di bawah konten utama */
+            transform: scale(1.1);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .cloud-1:after, .cloud-1:before {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 100%;
+        }
+        
+        .cloud-1:after {
+            width: 80px;
+            height: 80px;
+            top: -50px;
+            left: 20px;
+            transform: scale(0.8);
+        }
+        
+        .cloud-1:before {
+            width: 120px;
+            height: 120px;
+            top: -70px;
+            right: 40px;
+        }
+        
+        /* Bentuk Cloud 2 (Awan Kecil Kanan Atas) */
+        .cloud-2 {
+            width: 120px;
+            height: 40px;
+            top: 20px;
+            right: -30px;
+            z-index: 1;
+            transform: scale(0.9);
+            animation: float 15s infinite reverse ease-in-out;
+        }
+
+        .cloud-2:after, .cloud-2:before {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 100%;
+        }
+
+        .cloud-2:after {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            left: 10px;
+        }
+
+        .cloud-2:before {
+            width: 80px;
+            height: 80px;
+            top: -40px;
+            right: 10px;
+        }
+
+        /* Keyframe untuk animasi mengambang (float) */
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(10px, -5px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* Pastikan konten di atas awan */
+        #splash-stage > * {
+            position: relative;
+            z-index: 10; 
+        }
+
+        /* Print media query */
+        @media print {
+            body { background-color: white !important; color: black !important; }
+            .sticky-header { display: none !important; }
+            #app-container > div:not(#results-container):not(#poster-stage) { display: none !important; }
+            .no-print { display: none !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+            #poster-stage { display: block !important; padding: 0 !important; }
+            #poster-stage .poster-container { border: none; box-shadow: none; padding: 0; background: none; min-height: auto; }
+            /* Aturan cetak untuk logo di halaman hasil */
+            #results-container .header-with-logo {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+            }
+            #results-container .header-with-logo img {
+                display: block !important; /* Pastikan gambar terlihat saat cetak */
+            }
+            .cloud-container {
+                display: none !important; /* Sembunyikan awan saat dicetak */
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    
+
+<div class="no-print sticky-header">
+        <div class="max-w-3xl mx-auto flex justify-between items-center p-3 md:p-4">
+            <div class="flex items-center space-x-2">
+                <img src="https://i.ibb.co.com/GwcfnGQ/cropped-Logo-Tut-Wuri-Handayani-PNG-Warna-1.png" alt="Logo Tut Wuri Handayani" class="h-8 w-8 object-contain">
+                <h1 class="text-xl font-extrabold text-primary">Aplikasi Refleksi "Stop Bullying"</h1>
+            </div>
+            <button onclick="toggleMenu()" class="text-gray-800 p-2 rounded-full hover:bg-gray-100 transition duration-150 focus:outline-none focus:ring-2 ring-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+        
+        
+
+<div id="nav-menu" class="hidden absolute right-4 md:right-auto md:left-1/2 md:transform md:-translate-x-1/2 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-2xl py-2 transform origin-top-right transition duration-200 ease-out z-50">
+            <a href="#" onclick="handleMenuNavigation('splash'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">🏡 Beranda</a>
+            <a href="#" onclick="handleMenuNavigation('education'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">📚 Bahan Baca</a>
+            <a href="#" onclick="handleMenuNavigation('legal'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">⚖️ UU & Hukuman</a>
+            <a href="#" onclick="handleMenuNavigation('video'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">🎥 Video</a>
+            <a href="#" onclick="handleMenuNavigation('poster'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">🖼️ Poster</a>
+            <a href="#" onclick="handleMenuNavigation('quiz'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">📝 Pertanyaan (Tes)</a>
+            <a href="#" onclick="handleMenuNavigation('results'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium">🏆 Hasil Tes</a>
+            <a href="#" onclick="handleMenuNavigation('developer'); return false;" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 transition duration-150 font-medium border-t mt-1 pt-1">👨‍💻 Pengembang</a>
+        </div>
+    </div>
+    
+    
+
+<div id="app-container" class="w-full max-w-3xl mt-20 md:mt-24">
+
+        
+
+<div id="splash-stage" class="card p-8 md:p-12 rounded-3xl text-center transition-all duration-500">
+            <!-- KONTAINER AWAN: Di belakang konten utama -->
+            <div class="cloud-container">
+                <div class="cloud cloud-1"></div>
+                <div class="cloud cloud-2"></div>
+            </div>
+
+            <!-- KONTAINER GAMBAR DENGAN EFEK TILT 3D -->
+            <div class="mb-8 flex justify-center pt-4 tilt-container" id="image-tilt-container">
+                <img 
+                    src="https://i.ibb.co.com/ycNR2jcM/Chat-GPT-Image-1-Nov-2025-18-24-47-removebg-preview.png" 
+                    alt="Ilustrasi Stop Bullying" 
+                    class="w-full md:w-3/5 rounded-3xl shadow-2xl border-4 border-primary ring-4 ring-blue-200/50 tilt-element"
+                    style="max-width: 300px;"
+                    onerror="this.onerror=null; this.src='https://placehold.co/300x300/1ABC9C/ffffff?text=ILUSTRASI+GAGAL+DIMUAT'"
+                >
+            </div>
+
+            <!-- TAGLINE UTAMA -->
+            <h2 class="text-3xl md:text-4xl font-extrabold text-primary mb-4">JADILAH PELOPOR DAN PELAPOR</h2>
+
+            <p class="text-lg text-gray-700 mb-10 leading-relaxed">
+                “Setiap orang punya kekuatan untuk memilih kebaikan. Langkah kecilmu hari ini adalah awal dari perubahan besar bagi dirimu dan lingkunganmu.”
+            </p>
+
+            <!-- TOMBOL UTAMA: Biru Toska -->
+            <button onclick="changeStage('identity')" class="bg-primary hover:bg-primary-dark text-white font-bold py-4 px-10 rounded-full transition duration-300 transform hover:scale-105 shadow-xl shadow-primary/50 uppercase tracking-wider">
+                Mulai Refleksi Diri Sekarang
+            </button>
+            
+            <div class="mt-10 text-center text-xs text-gray-400 no-print">
+                Hak Cipta © 2024. Dikembangkan oleh ALFIAN – Guru Bimbingan dan Konseling ( Kab. Manokwari - Papua Barat ).
+            </div>
+        </div>
+
+        
+
+<div id="identity-stage" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">Identitas Peserta Refleksi</h2>
+            
+            <form id="identity-form" class="space-y-6">
+                <div>
+                    <label for="nama" class="block text-lg font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="nama" required class="w-full p-3 border-2 border-gray-300 rounded-xl focus:ring-accent focus:border-accent transition duration-200" placeholder="Contoh: Budi Santoso">
+                </div>
+                <div>
+                    <label for="kelas" class="block text-lg font-medium text-gray-700 mb-2">Kelas</label>
+                    <input type="text" id="kelas" required class="w-full p-3 border-2 border-gray-300 rounded-xl focus:ring-accent focus:border-accent transition duration-200" placeholder="Contoh: IX A">
+                </div>
+                <div>
+                    <label for="sekolah" class="block text-lg font-medium text-gray-700 mb-2">Sekolah</label>
+                    <input type="text" id="sekolah" required class="w-full p-3 border-2 border-gray-300 rounded-xl focus:ring-accent focus:border-accent transition duration-200" placeholder="Contoh: SMP Negeri 6 Manokwari">
+                </div>
+                <div class="pt-4">
+                    <!-- TOMBOL LANJUTKAN: Biru Toska -->
+                    <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-extrabold py-4 rounded-xl transition duration-300 transform hover:scale-[1.01] shadow-xl shadow-primary/70 text-lg uppercase tracking-wider">
+                        Lanjutkan ke Tes Refleksi
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        
+
+<div id="quiz-stage" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-b-2 border-accent pb-2">Tes Refleksi Diri</h2>
+            <p class="text-gray-600 mb-8">Pilih jawaban yang paling sesuai dengan kondisimu saat ini. Jawab dengan jujur! (1: Sangat Jarang, 5: Sangat Sering)</p>
+
+            <form id="quiz-form" class="space-y-8">
+                
+
+</form>
+
+            <div class="pt-10">
+                <!-- TOMBOL SUBMIT KUIS: Akan berubah ke Biru Toska saat siap -->
+                <button onclick="calculateResults()" id="submit-quiz-btn" disabled class="w-full bg-gray-400 text-white font-bold py-3 rounded-xl opacity-80 cursor-not-allowed transition duration-300 transform hover:scale-[1.005]">
+                    Lihat Hasil Refleksi
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="results-container" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <!-- Header dengan logo untuk cetak -->
+            <div class="header-with-logo flex justify-between items-center mb-6 border-b-2 border-primary pb-3 no-print">
+                <h2 class="text-3xl font-bold text-primary">🏆 Hasil Refleksi Diri</h2>
+            </div>
+            
+            <div class="text-center mb-8 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                <p class="text-lg text-gray-700">Nama: <span id="user-info-display" class="font-bold text-gray-900">Belum Diisi</span></p>
+            </div>
+
+            <!-- Skor Total -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Level Kesadaranmu Saat Ini:</h3>
+                <div id="result-level" class="text-xl font-bold p-4 rounded-xl text-center shadow-lg border-4 transition-all duration-300 bg-gray-200 text-gray-800 border-gray-300">
+                    Selesaikan Tes untuk Melihat Hasil
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-10">
+                <h3 class="lg font-semibold text-gray-800 mb-2">Total Poin Kebaikan (Max 50): <span class="font-extrabold text-primary" id="score-display">0 / 50</span></h3>
+                <div class="w-full bg-gray-200 rounded-full h-4 shadow-inner">
+                    <div id="progress-bar" class="h-4 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Saran Pribadi -->
+            <div class="p-6 bg-gray-50 rounded-xl border-l-4 border-accent shadow-md mb-8">
+                <h3 class="text-xl font-bold text-accent mb-3">Saran dan Tindak Lanjut:</h3>
+                <p id="personal-advice" class="text-gray-700 leading-relaxed">
+                    Saran personal akan muncul di sini setelah kamu menjawab semua pertanyaan di Tes Refleksi Diri.
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
+                <!-- TOMBOL CETAK: Tetap Hijau (Safe) -->
+                <button onclick="window.print()" class="flex-1 bg-safe hover:bg-green-700 text-white font-bold py-3 rounded-xl transition duration-300 shadow-md flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m0 0h10m-10 0l-2 2v2m14-2l2 2v2m-6-16v6m-3-3h6"/></svg>
+                    Cetak Hasil Refleksi
+                </button>
+                <!-- TOMBOL KEMBALI: Biru Toska -->
+                <button onclick="changeStage('splash')" class="flex-1 bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-md">
+                    Selesai & Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="education-stage" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">📚 Bahan Baca: Mengenal Bullying</h2>
+            
+            <div class="space-y-6 text-gray-700">
+                <!-- Biru Toska (Primary) -->
+                <div class="p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
+                    <h3 class="text-xl font-bold text-primary mb-2">Apa itu Bullying?</h3>
+                    <p>Bullying adalah tindakan penggunaan kekerasan, ancaman, atau paksaan untuk menyalahgunakan atau mengintimidasi orang lain secara berulang-ulang, yang memiliki potensi merugikan secara fisik dan psikologis.</p>
+                </div>
+                
+                <!-- Biru Toska (Primary) -->
+                <div class="p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
+                    <h3 class="text-xl font-bold text-primary mb-2">Jenis-Jenis Bullying:</h3>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>**Fisik:** Memukul, menendang, mendorong, merusak barang.</li>
+                        <li>**Verbal:** Mengejek, menghina, memfitnah, mengancam.</li>
+                        <li>**Sosial (Relasional):** Mengucilkan, menyebarkan rumor, merusak reputasi.</li>
+                        <li>**Siber (Cyberbullying):** Komentar jahat di media sosial, menyebar foto/video memalukan.</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 bg-safe/10 rounded-lg border-l-4 border-safe">
+                    <h3 class="text-xl font-bold text-safe mb-3">Makna "Pelopor dan Pelapor"</h3>
+                    
+                    <h4 class="font-semibold text-gray-800 mt-2 mb-1">1. Pelopor Kebaikan (Inisiator)</h4>
+                    <p class="mb-3">Tujuannya adalah menjadi individu yang **memimpin perubahan positif**. Dalam konteks anti-bullying, seorang Pelopor adalah yang pertama bersikap ramah, mengundang teman yang terasing, dan berani menunjukkan bahwa lingkungan sekolahnya adalah tempat yang aman dan inklusif. Jadilah contoh, bukan pengekor.</p>
+                    
+                    <h4 class="font-semibold text-gray-800 mb-1">2. Pelapor Kebenaran (Penjaga Integritas)</h4>
+                    <p>Tujuannya adalah memiliki **keberanian moral untuk bertindak**. Pelapor adalah seseorang yang tidak tinggal diam saat melihat ketidakadilan. Mereka melaporkan kejadian bullying kepada guru atau pihak berwenang. Melapor BUKAN berkhianat, melainkan bentuk perlindungan terhadap teman dan penegakan keadilan di sekolah.</p>
+                </div>
+
+                <!-- Biru Toska (Primary) -->
+                <div class="p-4 bg-primary/10 rounded-lg border-l-4 border-primary">
+                    <h3 class="text-xl font-bold text-primary mb-2">Dampak Bullying:</h3>
+                    <p>Korban dapat mengalami depresi, kecemasan, rasa takut pergi ke sekolah, penurunan prestasi, hingga masalah kesehatan mental jangka panjang. Pelaku juga berisiko tinggi terlibat dalam tindakan kriminal di masa depan.</p>
+                </div>
+            </div>
+            
+            <div class="pt-8">
+                <!-- TOMBOL KEMBALI: Biru Toska -->
+                <button onclick="changeStage('splash')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="legal-stage" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">⚖️ Konsekuensi Hukum Tindakan Bullying</h2>
+            
+            <div class="space-y-6 text-gray-700">
+                <div class="p-4 bg-danger/10 rounded-lg border-l-4 border-danger">
+                    <h3 class="text-xl font-bold text-danger mb-2">1. UU Perlindungan Anak (UU No. 35 Tahun 2014)</h3>
+                    <p>Pasal 76C: Setiap orang dilarang menempatkan, membiarkan, melakukan, menyuruh melakukan, atau turut serta melakukan Kekerasan terhadap Anak. Pelaku dapat dikenakan pidana penjara maksimal **5 tahun** dan/atau **Denda Maksimal Rp 100.000.000,- (Seratus Juta Rupiah)**.</p>
+                </div>
+                
+                <div class="p-4 bg-danger/10 rounded-lg border-l-4 border-danger">
+                    <h3 class="text-xl font-bold text-danger mb-2">2. KUHP (Kitab Undang-Undang Hukum Pidana)</h3>
+                    <ul class="list-disc list-inside space-y-1 ml-4">
+                        <li>**Penganiayaan (Pasal 351):** Jika bullying melibatkan kekerasan fisik, dapat diancam pidana penjara.</li>
+                        <li>**Pencemaran Nama Baik/Fitnah (Pasal 310/311):** Jika bullying verbal atau media sosial merusak nama baik, dapat dijerat pasal ini.</li>
+                    </ul>
+                </div>
+                
+                <div class="p-4 bg-danger/10 rounded-lg border-l-4 border-danger">
+                    <h3 class="text-xl font-bold text-danger mb-2">3. UU ITE (Untuk Cyberbullying)</h3>
+                    <p>Tindakan menyebarkan informasi yang bermuatan penghinaan dan/atau pencemaran nama baik melalui media elektronik dapat diancam pidana penjara maksimal **4 tahun** dan/atau **Denda Maksimal hingga Rp 750.000.000,-**.</p>
+                </div>
+                
+                <p class="mt-6 text-sm text-gray-500 italic">
+                    *Catatan: Bagi pelaku anak di bawah umur, akan diberlakukan Undang-Undang Sistem Peradilan Pidana Anak (UU SPPA) yang mengutamakan diversi (penyelesaian di luar pengadilan).*
+                </p>
+            </div>
+            
+            <div class="pt-8">
+                <!-- TOMBOL KEMBALI: Biru Toska -->
+                <button onclick="changeStage('splash')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="poster-stage" class="hidden card bg-white p-4 md:p-6 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">Poster Anti-Bullying</h2>
+            <div class="poster-container w-full mx-auto p-2 md:p-4 bg-gray-50 rounded-xl shadow-inner border border-gray-200">
+                <!-- Biru Toska (Primary) -->
+                <img
+                    src="https://i.ibb.co.com/ZRGt1kW8/Screenshot-22.png"
+                    alt="Poster Stop Bullying: Jadilah Pelopor, Bukan Pelaku"
+                    class="max-w-full h-auto rounded-xl border-4 border-primary/50 mx-auto transition-transform duration-300 hover:scale-[1.01] shadow-lg"
+                    onerror="this.onerror=null; this.src='https://placehold.co/600x800/1ABC9C/ffffff?text=POSTER+GAGAL+DIMUAT'; this.alt='Placeholder Poster Gagal Dimuat';"
+                >
+            </div>
+            
+            <div class="pt-8">
+                <!-- TOMBOL KEMBALI: Biru Toska -->
+                <button onclick="changeStage('splash')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+        
+        
+
+<div id="video-stage" class="hidden card bg-white p-6 md:p-8 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">Tonton Video Edukasi Anti-Bullying</h2>
+            
+            <p class="text-gray-600 mb-6 font-medium">Berikut adalah dua video edukasi yang mengajak Anda meningkatkan kesadaran dan empati terhadap Bahaya perilaku bullying.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Video 1: STOP BULLYING MULAILAH DENGAN EMPATI (Biru Toska) -->
+                <div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Video 1: Mulai dengan Empati</h3>
+                    <div class="embed-responsive">
+                        <iframe loading="lazy" 
+                            src="https://www.canva.com/design/DAG3d2zFKGc/H3KFf-scl_MzZhwW-ldeuQ/watch?embed" 
+                            allowfullscreen="allowfullscreen" 
+                            allow="fullscreen"
+                            title="STOP BULLYING MULAILAH DENGAN EMPATI">
+                        </iframe>
+                    </div>
+                    <a href="https://www.canva.com/design/DAG3d2zFKGc/H3KFf-scl_MzZhwW-ldeuQ/watch?utm_content=DAG3d2zFKGc&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" 
+                       target="_blank" rel="noopener"
+                       class="block text-center text-sm text-accent hover:text-primary transition duration-150 font-semibold mt-2 p-2 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200">
+                        STOP BULLYING MULAILAH DENGAN EMPATI
+                    </a>
+                </div>
+                
+                <!-- Video 2: STOP BULLYING | Animasi pembelajaran (Biru Toska) -->
+                <div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Video 2: Animasi Pembelajaran</h3>
+                    <div class="embed-responsive">
+                        <iframe loading="lazy" 
+                            src="https://www.canva.com/design/DAG3dpMsxMU/5m8agNJMba34HaqQ6WXh9g/watch?embed" 
+                            allowfullscreen="allowfullscreen" 
+                            allow="fullscreen"
+                            title="STOP BULLYING | Animasi pembelajaran">
+                        </iframe>
+                    </div>
+                    <a href="https://www.canva.com/design/DAG3dpMsxMU/5m8agNJMba34HaqQ6WXh9g/watch?utm_content=DAG3dpMsxMU&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" 
+                       target="_blank" rel="noopener"
+                       class="block text-center text-sm text-accent hover:text-primary transition duration-150 font-semibold mt-2 p-2 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200">
+                        STOP BULLYING | Animasi pembelajaran
+                    </a>
+                </div>
+
+            </div> <!-- Akhir dari grid -->
+
+            <div class="pt-8">
+                <!-- TOMBOL KEMBALI: Biru Toska -->
+                <button onclick="changeStage('splash')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="developer-stage" class="hidden card bg-white p-8 md:p-10 rounded-3xl transition-all duration-500">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-accent pb-3">Profil Pengembang</h2>
+            
+            <div class="flex flex-col items-center text-center">
+                <!-- Biru Toska (Primary) -->
+                <img 
+                    src="https://i.ibb.co.com/ZR1CsWqx/ALFIAN-2024493911-1.jpg" 
+                    alt="Foto Profil Alfian" 
+                    class="w-36 h-36 rounded-full border-4 border-primary shadow-lg mb-6 object-cover"
+                    onerror="this.onerror=null; this.src='https://placehold.co/144x144/1ABC9C/FFFFFF?text=FOTO'"
+                >
+                <!-- Biru Toska (Primary) -->
+                <h3 class="text-2xl font-bold text-primary">ALFIAN</h3>
+                <p class="text-lg text-gray-700 mt-2">Guru Bimbingan dan Konseling</p>
+                <p class="text-md text-gray-500">Kab. Manokwari - Papua Barat</p>
+
+                <p class="text-gray-600 mt-6 max-w-md mx-auto">
+                    Aplikasi ini dikembangkan sebagai media refleksi diri bagi siswa untuk meningkatkan kesadaran akan bahaya bullying dan mendorong terciptanya lingkungan sekolah yang positif dan aman.
+                </p>
+
+                <div class="pt-8 w-full">
+                    <!-- TOMBOL KEMBALI: Biru Toska -->
+                    <button onclick="changeStage('splash')" class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg">
+                        Kembali ke Beranda
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+    </div> 
+
+    <!-- Custom Message Box to replace alert() -->
+    <div id="custom-message-box" class="fixed top-4 left-1/2 transform -translate-x-1/2 hidden z-50 p-4 bg-red-100 border border-danger text-danger rounded-xl shadow-2xl transition duration-300" role="alert">
+        <p id="custom-message-text" class="font-medium inline-block"></p>
+        <button onclick="hideCustomMessage()" class="ml-4 px-3 py-1 bg-danger text-white rounded-lg hover:bg-red-700 transition duration-150 focus:outline-none focus:ring-2 ring-danger">Tutup</button>
+    </div>
+
+<script>
+    // ====================================================================
+    // 1. DATA APLIKASI: PERTANYAAN, SKOR, DAN HASIL
+    // ====================================================================
+
+    // A. Kumpulan Pertanyaan Refleksi
+    // Tipe 'negative': Skor tinggi (sering) = perilaku buruk
+    // Tipe 'positive': Skor tinggi (sering) = perilaku baik
+    const quizQuestions = [
+        // Pertanyaan Tipe Negatif (Perilaku Buruk)
+        { id: 'q1', text: 'Saya pernah mengucapkan kata-kata yang menyakiti perasaan teman, baik di depan maupun di belakangnya.', type: 'negative' },
+        { id: 'q2', text: 'Saya merasa bangga atau terhibur saat teman lain ditertawakan atau diejek oleh sekelompok orang.', type: 'negative' },
+        { id: 'q3', text: 'Saya pernah mengucilkan atau sengaja menjauhi teman hanya karena mereka berbeda dari saya atau kelompok saya.', type: 'negative' },
+        { id: 'q4', text: 'Saya sering menggunakan media sosial (seperti membuat story atau komentar) untuk menyindir atau mempermalukan teman.', type: 'negative' },
+        { id: 'q5', text: 'Saya pernah memukul, mendorong, atau melakukan kekerasan fisik lain (walau hanya bercanda) yang membuat teman merasa terancam.', type: 'negative' },
+        { id: 'q6', text: 'Saya akan langsung diam dan pura-pura tidak melihat jika ada teman yang sedang di-bully.', type: 'negative' },
+        { id: 'q7', text: 'Saya menganggap bullying/ejekan hanya sekadar lelucon dan hal biasa yang tidak perlu dibesar-besarkan.', type: 'negative' },
+        
+        // Pertanyaan Tipe Positif (Perilaku Baik)
+        { id: 'q8', text: 'Saya berani melaporkan atau meminta bantuan guru/orang dewasa saat melihat atau menjadi korban bullying.', type: 'positive' },
+        { id: 'q9', text: 'Saya akan mencoba menghentikan bullying dengan mengajak teman lain untuk mendukung korban dan menolak pelaku.', type: 'positive' },
+        { id: 'q10', text: 'Saya selalu bersikap ramah, sopan, dan menghargai perbedaan pendapat serta latar belakang teman-teman di sekolah.', type: 'positive' }
+    ];
+
+    // B. Data Pengguna (Disimpan sementara)
+    let userData = {
+        nama: '',
+        kelas: '',
+        sekolah: '',
+        score: 0,
+        maxScore: quizQuestions.length * 5, // 10 pertanyaan * 5 poin
+        answers: {}
+    };
+
+    // C. Level Kesadaran dan Saran Personal
+    // Skor dihitung berdasarkan KESADARAN/KEBABAIKAN.
+    // Skor rendah (10) = perilaku buruk, Skor tinggi (50) = perilaku baik.
+    const resultLevels = [
+        { minScore: 10, maxScore: 25, level: 'Kesadaran Rendah (Perlu Perbaikan Serius) 🚨', colorClass: 'bg-danger text-white border-danger', advice: 'Hasil refleksimu menunjukkan bahwa kamu memiliki potensi perilaku yang sangat berisiko ke arah bullying. Kamu harus **segera mengubah diri**! Pelajari kembali materi tentang dampak bullying dan ingatlah konsekuensi hukumnya. Cari bantuan dan bicarakan ini dengan Guru BK.' },
+        { minScore: 26, maxScore: 35, level: 'Kesadaran Sedang (Waspada) ⚠️', colorClass: 'bg-warning text-gray-800 border-warning', advice: 'Ada beberapa hal yang perlu kamu koreksi dari perilakumu. Kamu mungkin pernah tanpa sadar menyakiti orang lain. Jauhi perilaku negatif dan fokuslah menjadi **Pelopor Kebaikan**. Setiap hari adalah kesempatan untuk berbuat lebih baik.' },
+        { minScore: 36, maxScore: 45, level: 'Kesadaran Tinggi (Baik) 👍', colorClass: 'bg-accent text-white border-accent', advice: 'Selamat! Kamu sudah memiliki kesadaran yang baik tentang pentingnya anti-bullying. Terus pertahankan dan **jadilah Pelopor Kebaikan**. Ingat, peranmu adalah menjadi contoh positif dan berani **melapor** jika melihat ada ketidakadilan.' },
+        { minScore: 46, maxScore: 50, level: 'Kesadaran Sangat Tinggi (Pahlawan Kebaikan) 🌟', colorClass: 'bg-safe text-white border-safe', advice: 'Luar Biasa! Kamu adalah **Pahlawan Kebaikan** sejati. Kesadaranmu sangat tinggi. Teruslah tebarkan energi positif. Ajak teman-temanmu untuk ikut berdiri melawan bullying dan laporkan setiap kejadian yang melanggar norma di sekolah.' }
+    ];
+
+    // ====================================================================
+    // 2. LOGIKA PESAN KUSTOM (PENGGANTI ALERT)
+    // ====================================================================
+    
+    /**
+     * Menampilkan kotak pesan kustom (toast).
+     * @param {string} message - Pesan yang akan ditampilkan.
+     */
+    function showCustomMessage(message) {
+        const msgBox = document.getElementById('custom-message-box');
+        const msgText = document.getElementById('custom-message-text');
+        if (msgBox && msgText) {
+            msgText.textContent = message;
+            msgBox.classList.remove('hidden');
+            
+            // Set timeout untuk auto-hide setelah 5 detik
+            setTimeout(hideCustomMessage, 5000); 
+        } else {
+             // Fallback console log for safety
+             console.error('Pesan: ', message);
+        }
+    }
+    
+    /**
+     * Menyembunyikan kotak pesan kustom.
+     */
+    function hideCustomMessage() {
+        document.getElementById('custom-message-box')?.classList.add('hidden');
+    }
+    
+    // ====================================================================
+    // 3. LOGIKA PERGANTIAN TAMPILAN (STAGE MANAGEMENT)
+    // ====================================================================
+
+    // Daftar semua stage/tahap
+    const stages = ['splash-stage', 'identity-stage', 'quiz-stage', 'poster-stage', 'video-stage', 'education-stage', 'legal-stage', 'results-container', 'developer-stage'];
+
+    /**
+     * Mengubah tampilan stage yang aktif.
+     * @param {string} targetStageId - ID dari stage yang ingin ditampilkan.
+     */
+    function changeStage(targetStageId) {
+        stages.forEach(id => {
+            const stage = document.getElementById(id);
+            if (stage) {
+                stage.classList.add('hidden');
+            }
+        });
+
+        const targetStage = document.getElementById(targetStageId);
+        if (targetStage) {
+            targetStage.classList.remove('hidden');
+        }
+        
+        // Tutup menu navigasi setelah perpindahan
+        const navMenu = document.getElementById('nav-menu');
+        if (navMenu && !navMenu.classList.contains('hidden')) {
+            navMenu.classList.add('hidden');
+        }
+
+        // Gulir ke atas saat ganti stage
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    /**
+     * Fungsi navigasi dari menu dropdown.
+     */
+    function handleMenuNavigation(stageKey) {
+        let stageId;
+        let requiresAuth = false;
+        
+        switch(stageKey) {
+            case 'splash': stageId = 'splash-stage'; break;
+            case 'education': stageId = 'education-stage'; break;
+            case 'legal': stageId = 'legal-stage'; break;
+            case 'poster': stageId = 'poster-stage'; break;
+            case 'video': stageId = 'video-stage'; break;
+            case 'developer': stageId = 'developer-stage'; break;
+            case 'quiz': 
+                requiresAuth = true;
+                stageId = 'quiz-stage';
+                break;
+            case 'results': 
+                requiresAuth = true;
+                stageId = 'results-container'; 
+                break;
+            default: return;
+        }
+        
+        // Cek otentikasi (Identitas)
+        if (requiresAuth && !userData.nama) {
+            // Mengganti pesan error/console log dengan custom message box
+            showCustomMessage('Akses Dibatasi: Harap isi Nama, Kelas, dan Sekolah di tahap "Identitas Peserta" terlebih dahulu.');
+            changeStage('identity-stage');
+            return;
+        }
+        
+        // Cek Kuis Selesai untuk halaman Hasil
+        if (stageKey === 'results' && userData.score === 0) {
+            showCustomMessage('Mohon selesaikan tes refleksi (semua 10 pertanyaan) terlebih dahulu.');
+            changeStage('quiz-stage');
+            return;
+        }
+        
+        // Tampilkan hasil jika navigasi ke halaman hasil
+        if (stageKey === 'results' && userData.score > 0) {
+            displayResults();
+        }
+
+        changeStage(stageId);
+    }
+    
+    /**
+     * Fungsi untuk toggle menu navigasi
+     */
+     function toggleMenu() {
+        const navMenu = document.getElementById('nav-menu');
+        if (navMenu) {
+            navMenu.classList.toggle('hidden');
+        }
+    }
+
+
+    // ====================================================================
+    // 4. LOGIKA IDENTITAS PENGGUNA
+    // ====================================================================
+
+    document.getElementById('identity-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Ambil dan simpan data
+        const nama = document.getElementById('nama').value.trim();
+        const kelas = document.getElementById('kelas').value.trim();
+        const sekolah = document.getElementById('sekolah').value.trim();
+
+        if (nama && kelas && sekolah) {
+            userData.nama = nama;
+            userData.kelas = kelas;
+            userData.sekolah = sekolah;
+            
+            // RESET kuis jika pengguna mengisi ulang identitas
+            userData.score = 0; 
+            userData.answers = {};
+            
+            // Generate ulang kuis (untuk memastikan bersih)
+            generateQuizForm(); 
+            
+            // Pindah ke tahap kuis
+            changeStage('quiz-stage');
+        } else {
+            // Pengganti alert()
+            showCustomMessage('Semua kolom identitas harus diisi!');
+        }
+    });
+
+    // ====================================================================
+    // 5. LOGIKA KUIS (GENERASI FORM DAN PENYIMPANAN JAWABAN)
+    // ====================================================================
+
+    /**
+     * Menghasilkan elemen HTML untuk form kuis Likert Scale.
+     */
+    function generateQuizForm() {
+        const quizForm = document.getElementById('quiz-form');
+        if (!quizForm) return;
+
+        quizForm.innerHTML = ''; // Kosongkan form sebelumnya
+
+        quizQuestions.forEach((q, index) => {
+            const questionElement = document.createElement('div');
+            questionElement.className = 'quiz-item p-5 bg-white rounded-xl border border-gray-200 shadow-md transition duration-300 hover:shadow-lg';
+            
+            // Label 1-5 untuk Likert
+            const labels = [
+                { value: 1, text: 'Sangat Jarang' },
+                { value: 2, text: 'Jarang' },
+                { value: 3, text: 'Kadang-kadang' },
+                { value: 4, text: 'Sering' },
+                { value: 5, text: 'Sangat Sering' }
+            ];
+            
+            // Membuat tombol radio
+            const radioButtonsHTML = labels.map(label => `
+                <input type="radio" id="${q.id}-${label.value}" name="${q.id}" value="${label.value}" required>
+                <label for="${q.id}-${label.value}" title="${label.text}">${label.value}</label>
+            `).join('');
+
+            questionElement.innerHTML = `
+                <label for="${q.id}" class="block text-lg font-semibold text-gray-800 mb-4">${index + 1}. ${q.text}</label>
+                <div class="likert-group flex justify-between items-stretch">
+                    ${radioButtonsHTML}
+                </div>
+            `;
+            quizForm.appendChild(questionElement);
+        });
+        
+        // Tambahkan event listener untuk semua input radio
+        quizForm.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', handleAnswerChange);
+        });
+
+        // Setel status tombol submit awal
+        checkQuizCompletion();
+    }
+
+    /**
+     * Menangani perubahan jawaban dan menyimpan skor.
+     */
+    function handleAnswerChange(event) {
+        const questionId = event.target.name;
+        const score = parseInt(event.target.value);
+        
+        // Catat jawaban
+        userData.answers[questionId] = score;
+
+        // Cek kelengkapan kuis
+        checkQuizCompletion();
+    }
+
+    /**
+     * Memeriksa apakah semua pertanyaan sudah dijawab.
+     */
+    function checkQuizCompletion() {
+        const totalAnswered = Object.keys(userData.answers).length;
+        const submitBtn = document.getElementById('submit-quiz-btn');
+
+        if (totalAnswered === quizQuestions.length) {
+            // Semua terjawab
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('bg-gray-400', 'cursor-not-allowed', 'opacity-80');
+            // MENGGUNAKAN PRIMARY (BIRU TOSKA)
+            submitBtn.classList.add('bg-primary', 'hover:bg-primary-dark', 'shadow-xl', 'shadow-primary/70');
+            submitBtn.textContent = 'Lihat Hasil Refleksi (Lengkap!)';
+        } else {
+            // Belum lengkap
+            submitBtn.disabled = true;
+            submitBtn.classList.add('bg-gray-400', 'cursor-not-allowed', 'opacity-80');
+            submitBtn.classList.remove('bg-primary', 'hover:bg-primary-dark', 'shadow-xl', 'shadow-primary/70');
+            submitBtn.textContent = `Lihat Hasil Refleksi (${totalAnswered}/${quizQuestions.length} Terjawab)`;
+        }
+    }
+
+
+    // ====================================================================
+    // 6. LOGIKA PERHITUNGAN DAN TAMPILAN HASIL
+    // ====================================================================
+
+    /**
+     * Menghitung skor total dari jawaban kuis.
+     */
+    function calculateResults() {
+        if (Object.keys(userData.answers).length !== quizQuestions.length) {
+            showCustomMessage('Mohon jawab semua pertanyaan sebelum melihat hasil.');
+            return;
+        }
+
+        let totalScore = 0;
+        
+        // Menghitung skor:
+        quizQuestions.forEach(q => {
+            const answer = userData.answers[q.id]; // Jawaban (1-5)
+            
+            if (q.type === 'negative') {
+                // Perilaku buruk: Sering (5) = skor rendah (1). Jarang (1) = skor tinggi (5).
+                // Rumus: (Nilai Maks + 1) - Jawaban
+                totalScore += (6 - answer);
+            } else {
+                // Perilaku baik: Sering (5) = skor tinggi (5). Jarang (1) = skor rendah (1).
+                totalScore += answer;
+            }
+        });
+
+        userData.score = totalScore;
+
+        // Tampilkan hasil dan pindah stage
+        displayResults();
+        changeStage('results-container');
+    }
+
+    /**
+     * Menampilkan data hasil di halaman 'results-container'.
+     */
+    function displayResults() {
+        // 1. Tampilkan Info Pengguna
+        const userInfoEl = document.getElementById('user-info-display');
+        if (userInfoEl) {
+            userInfoEl.innerHTML = `
+                <strong class="text-gray-800">${userData.nama}</strong> 
+                <span class="mx-2">|</span> ${userData.kelas} 
+                <span class="mx-2">|</span> ${userData.sekolah}
+            `;
+        }
+
+        // 2. Tentukan Level Hasil
+        const score = userData.score;
+        const result = resultLevels.find(r => score >= r.minScore && score <= r.maxScore);
+
+        if (!result) {
+            console.error('Tidak dapat menemukan level hasil untuk skor:', score);
+            return;
+        }
+
+        // 3. Tampilkan Level dan Saran
+        const resultLevelEl = document.getElementById('result-level');
+        const personalAdviceEl = document.getElementById('personal-advice');
+
+        if (resultLevelEl) {
+            // Hapus kelas warna lama
+            resultLevelEl.className = 'text-xl font-bold p-4 rounded-xl text-center shadow-lg border-4 transition-all duration-300';
+            // Tambahkan kelas warna baru
+            result.colorClass.split(' ').forEach(cls => resultLevelEl.classList.add(cls));
+            resultLevelEl.innerHTML = result.level;
+        }
+
+        if (personalAdviceEl) {
+            personalAdviceEl.innerHTML = result.advice;
+        }
+        
+        // 4. Atur Progress Bar & Skor Display
+        const progressBarEl = document.getElementById('progress-bar');
+        const scoreDisplayEl = document.getElementById('score-display');
+        
+        if (progressBarEl) {
+            const percentage = (score / userData.maxScore) * 100;
+            progressBarEl.style.width = `${percentage}%`;
+            
+            // Hapus kelas bg lama
+            progressBarEl.classList.remove('bg-danger', 'bg-warning', 'bg-accent', 'bg-safe');
+            
+            // Tambahkan kelas bg baru dari 'result.colorClass'
+            const bgColorClass = result.colorClass.split(' ').find(cls => cls.startsWith('bg-'));
+            if (bgColorClass) {
+                progressBarEl.classList.add(bgColorClass);
+            }
+        }
+        
+        // Tampilkan skor
+        if (scoreDisplayEl) {
+            scoreDisplayEl.textContent = `${score} / ${userData.maxScore}`; 
+        }
+    }
+    
+    // ====================================================================
+    // 7. INISIALISASI APLIKASI DAN TILT EFFECT
+    // ====================================================================
+
+    /**
+     * Menambahkan efek tilt 3D pada gambar beranda saat mouse bergerak.
+     */
+    function setupTiltEffect() {
+        const tiltContainer = document.getElementById('image-tilt-container');
+        const tiltElement = tiltContainer?.querySelector('.tilt-element');
+
+        if (tiltContainer && tiltElement) {
+            const MAX_TILT = 5; // Max degree rotation
+            
+            // Pastikan bounding box dihitung setelah elemen dimuat
+            let RECT = tiltContainer.getBoundingClientRect();
+            window.addEventListener('resize', () => {
+                RECT = tiltContainer.getBoundingClientRect();
+            });
+            
+            // Handler Tilt
+            const handleTilt = (e) => {
+                // Gunakan e.touches[0] untuk sentuhan, atau e untuk mouse
+                const clientX = e.clientX || (e.touches?.[0]?.clientX ?? RECT.left + RECT.width / 2);
+                const clientY = e.clientY || (e.touches?.[0]?.clientY ?? RECT.top + RECT.height / 2);
+
+                const centerX = RECT.width / 2;
+                const centerY = RECT.height / 2;
+                
+                // Calculate relative position (-1 to 1)
+                const x = (clientX - RECT.left - centerX) / centerX;
+                const y = (clientY - RECT.top - centerY) / centerY;
+                
+                // Calculate rotation
+                const rotateY = x * MAX_TILT;
+                // Note: Invert Y rotation so moving mouse down tilts the top away
+                const rotateX = y * -MAX_TILT; 
+                
+                // Apply transform (sedikit scale agar terlihat lebih menonjol)
+                tiltElement.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            };
+
+            // Handler Reset
+            const handleReset = () => {
+                tiltElement.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.0)';
+            };
+
+            // Event Listeners
+            tiltContainer.addEventListener('mousemove', handleTilt);
+            tiltContainer.addEventListener('mouseleave', handleReset);
+            tiltContainer.addEventListener('touchmove', (e) => {
+                 if (e.touches.length > 0) handleTilt(e);
+            });
+            tiltContainer.addEventListener('touchend', handleReset);
+            tiltContainer.addEventListener('touchcancel', handleReset);
+        }
+    }
+
+
+    // Panggil 'generateQuizForm' dan 'setupTiltEffect' saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+        generateQuizForm();
+        setupTiltEffect(); 
+    });
+
+</script>
+
+</body>
+</html>
